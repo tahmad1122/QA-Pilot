@@ -2,8 +2,9 @@
 
 .jira-reviewer-page {
     width: 100%;
-    max-width: 1100px;
-    padding-bottom: 35px;
+    max-width: var(--content-max, 1360px);
+    margin: 0 auto;
+    padding-bottom: 28px;
     color: var(--ink-900);
     box-sizing: border-box;
     text-align: left;
@@ -13,25 +14,15 @@
     flex-shrink: 0;
 }
 
-/* Header */
+/* ==========================================
+   PAGE HEADER (flat, same as other modules)
+========================================== */
 
 .jira-reviewer-header {
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    margin-bottom: 26px;
-}
-
-.review-header-icon {
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background: var(--accent-soft);
-    color: var(--accent);
+    margin-bottom: 24px;
 }
 
 .jira-reviewer-header h1 {
@@ -39,7 +30,7 @@
     font-size: 28px;
     font-weight: 700;
     letter-spacing: -0.5px;
-    line-height: 1.2;
+    line-height: 1.25;
     color: var(--ink-900);
 }
 
@@ -51,20 +42,22 @@
     line-height: 1.6;
 }
 
-/* Search card */
+/* ==========================================
+   SEARCH CARD
+========================================== */
 
 .jira-review-input-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 24px 26px;
+    padding: 24px 28px;
     margin-bottom: 20px;
     box-shadow: var(--shadow-sm);
 }
 
 .jira-review-input-card label {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-size: 13px;
     font-weight: 600;
     color: var(--ink-700);
@@ -81,19 +74,22 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 46px;
+    height: 44px;
     padding: 0 14px;
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
-    color: var(--ink-300);
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    color: var(--ink-400);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.review-input-wrap:hover {
+    border-color: var(--ink-300);
 }
 
 .review-input-wrap:focus-within {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-ring);
-    background: #ffffff;
 }
 
 .review-input-wrap input {
@@ -107,7 +103,7 @@
 }
 
 .review-input-wrap input::placeholder {
-    color: var(--ink-300);
+    color: var(--ink-400);
 }
 
 .jira-review-input-row button {
@@ -116,8 +112,8 @@
     justify-content: center;
     gap: 8px;
     min-width: 160px;
-    height: 46px;
-    padding: 0 22px;
+    height: 44px;
+    padding: 0 20px;
     border: 1px solid var(--accent);
     border-radius: var(--radius-md);
     background: var(--accent);
@@ -126,19 +122,32 @@
     font-weight: 600;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
-    transition: background 0.15s, box-shadow 0.15s;
+    transition: background var(--transition), box-shadow var(--transition),
+        border-color var(--transition), transform var(--transition);
 }
 
 .jira-review-input-row button:hover:not(:disabled) {
     background: var(--accent-hover);
     border-color: var(--accent-hover);
     box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.jira-review-input-row button:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .jira-review-input-row button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
     box-shadow: none;
+}
+
+.jira-review-input-row button:focus-visible,
+.jira-approve-update-btn:focus-visible,
+.review-detail-item summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .jira-review-input-card small {
@@ -148,7 +157,9 @@
     font-size: 13px;
 }
 
-/* Messages */
+/* ==========================================
+   MESSAGES
+========================================== */
 
 .jira-review-error,
 .jira-review-success {
@@ -157,7 +168,7 @@
     gap: 10px;
     padding: 13px 16px;
     border-radius: var(--radius-md);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     font-size: 14px;
     line-height: 1.55;
 }
@@ -168,14 +179,13 @@
 }
 
 .jira-review-error {
-    color: #8f1f2b;
+    color: #7f1d1d;
     background: var(--danger-bg);
     border: 1px solid #f5c6cb;
     border-left: 4px solid var(--danger);
 }
 
 .jira-review-success {
-    align-items: center;
     color: #0d5c42;
     background: var(--success-bg);
     border: 1px solid #b4e2cf;
@@ -183,14 +193,19 @@
     font-weight: 500;
 }
 
-/* Loading */
+/* ==========================================
+   LOADING
+========================================== */
 
 .jira-review-loading {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 48px 20px;
+    padding: 40px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     color: var(--ink-500);
     font-size: 14px;
 }
@@ -210,12 +225,14 @@
     }
 }
 
-/* Results */
+/* ==========================================
+   RESULTS
+========================================== */
 
 .jira-review-results {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
 }
 
 /* Overview */
@@ -225,7 +242,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 24px 26px;
+    padding: 22px 28px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -234,11 +251,12 @@
 
 .review-label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: var(--ink-500);
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
 .jira-review-ticket-info h2 {
@@ -252,13 +270,13 @@
 
 .review-subtitle {
     display: block;
-    margin-top: 6px;
+    margin-top: 4px;
     color: var(--ink-400);
     font-size: 13px;
 }
 
 .review-score-container {
-    min-width: 170px;
+    min-width: 180px;
     text-align: right;
 }
 
@@ -293,7 +311,7 @@
     height: 6px;
     margin-top: 12px;
     border-radius: 6px;
-    background: #e8ecf3;
+    background: #e8edf3;
     overflow: hidden;
 }
 
@@ -301,26 +319,27 @@
     display: block;
     height: 100%;
     border-radius: 6px;
+    transition: width 0.4s ease;
 }
 
 .review-score-bar .review-score-good {
-    background: #22a073;
+    background: var(--success);
 }
 
 .review-score-bar .review-score-average {
-    background: #e19a22;
+    background: #d98a14;
 }
 
 .review-score-bar .review-score-low {
-    background: #dc4350;
+    background: var(--danger);
 }
 
 /* Overall assessment */
 
 .jira-review-assessment {
-    padding: 22px 26px;
+    padding: 22px 28px;
     background: var(--accent-soft);
-    border: 1px solid #d5e0fb;
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, #ffffff);
     border-radius: var(--radius-lg);
 }
 
@@ -331,11 +350,12 @@
     color: var(--accent);
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
 .jira-review-assessment h3 {
-    margin: 6px 0 10px;
+    margin: 6px 0 8px;
     font-size: 17px;
     font-weight: 600;
     color: var(--ink-900);
@@ -348,7 +368,9 @@
     line-height: 1.75;
 }
 
-/* Statistics */
+/* ==========================================
+   STATISTICS (same pattern as other modules)
+========================================== */
 
 .jira-review-stats {
     display: grid;
@@ -359,7 +381,6 @@
 .jira-review-stat-card {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     padding: 18px 20px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -367,10 +388,23 @@
     box-shadow: var(--shadow-sm);
 }
 
+.review-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.stat-title {
+    color: var(--ink-500);
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .stat-icon-tile {
     width: 34px;
     height: 34px;
-    margin-bottom: 8px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -398,39 +432,27 @@
 }
 
 .stat-number {
+    margin-top: 12px;
+    color: var(--ink-900);
     font-size: 30px;
     font-weight: 700;
-    letter-spacing: -0.6px;
-    line-height: 1.1;
+    letter-spacing: -0.8px;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
 }
 
-.stat-title {
-    color: var(--ink-500);
+.stat-desc {
+    margin-top: 4px;
+    color: var(--ink-400);
     font-size: 13px;
-    font-weight: 500;
 }
 
-.stat-green {
-    color: var(--success);
-}
-
-.stat-orange {
-    color: var(--warning);
-}
-
-.stat-red {
-    color: var(--danger);
-}
-
-.stat-blue {
-    color: var(--accent);
-}
-
-/* Review details (accordion) */
+/* ==========================================
+   REVIEW DETAILS (accordion)
+========================================== */
 
 .jira-review-details {
-    padding: 22px 26px 8px;
+    padding: 22px 28px 8px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -438,11 +460,11 @@
 }
 
 .review-details-heading {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .review-details-heading h3 {
-    margin: 0 0 4px;
+    margin: 0 0 3px;
     font-size: 18px;
     font-weight: 600;
     color: var(--ink-900);
@@ -462,8 +484,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 16px 2px;
+    padding: 15px 2px;
     cursor: pointer;
+    border-radius: var(--radius-sm);
     color: var(--ink-900);
     font-size: 15px;
     font-weight: 600;
@@ -480,7 +503,7 @@
 
 .review-detail-item summary > .review-icon:last-child {
     color: var(--ink-400);
-    transition: transform 0.2s;
+    transition: transform var(--transition);
 }
 
 .review-detail-item[open] summary > .review-icon:last-child {
@@ -574,10 +597,12 @@
     color: var(--ink-400) !important;
 }
 
-/* Recommendations */
+/* ==========================================
+   RECOMMENDATIONS
+========================================== */
 
 .jira-review-recommendations {
-    padding: 26px;
+    padding: 24px 28px 26px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -589,13 +614,13 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    padding-bottom: 18px;
-    margin-bottom: 22px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
     border-bottom: 1px solid var(--border-soft);
 }
 
 .recommendations-heading h3 {
-    margin: 0 0 5px;
+    margin: 0 0 4px;
     font-size: 18px;
     font-weight: 600;
     color: var(--ink-900);
@@ -622,14 +647,14 @@
 }
 
 .recommendation-field {
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .recommendation-field label {
     display: flex;
     align-items: center;
     gap: 7px;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
     color: var(--ink-700);
     font-size: 13px;
     font-weight: 600;
@@ -640,20 +665,23 @@
     width: 100%;
     box-sizing: border-box;
     padding: 14px 16px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
-    background: var(--surface-alt);
+    background: #ffffff;
     color: var(--ink-900);
     font-family: inherit;
     font-size: 14.5px;
     line-height: 1.75;
     resize: vertical;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.review-edit-textarea:hover {
+    border-color: var(--ink-300);
 }
 
 .review-edit-textarea:focus {
-    background: #ffffff;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-ring);
 }
@@ -671,7 +699,7 @@
 }
 
 .recommended-description {
-    min-height: 190px;
+    min-height: 280px;
 }
 
 /* Approval */
@@ -679,8 +707,8 @@
 .jira-approval-actions {
     display: flex;
     justify-content: flex-end;
-    padding-top: 20px;
-    margin-top: 6px;
+    padding-top: 18px;
+    margin-top: 4px;
     border-top: 1px solid var(--border-soft);
 }
 
@@ -688,7 +716,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: 42px;
     padding: 0 22px;
     border: 1px solid var(--success);
     border-radius: var(--radius-md);
@@ -698,13 +726,15 @@
     font-weight: 600;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
-    transition: background 0.15s, box-shadow 0.15s;
+    transition: background var(--transition), box-shadow var(--transition),
+        border-color var(--transition), transform var(--transition);
 }
 
 .jira-approve-update-btn:hover:not(:disabled) {
-    background: #0e6a4c;
-    border-color: #0e6a4c;
+    background: color-mix(in srgb, var(--success) 85%, #000000);
+    border-color: color-mix(in srgb, var(--success) 85%, #000000);
     box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
 }
 
 .jira-approve-update-btn:disabled {
@@ -713,21 +743,19 @@
     box-shadow: none;
 }
 
-/* Responsive */
+/* ==========================================
+   RESPONSIVE
+========================================== */
 
-@media (max-width: 800px) {
+@media (max-width: 1100px) {
     .jira-review-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 550px) {
-    .jira-reviewer-header {
-        flex-direction: column;
-    }
-
     .jira-reviewer-header h1 {
-        font-size: 24px;
+        font-size: 25px;
     }
 
     .jira-review-input-card,
@@ -765,7 +793,7 @@
     }
 
     .stat-number {
-        font-size: 24px;
+        font-size: 26px;
     }
 
     .recommendations-heading {
@@ -779,5 +807,24 @@
     .jira-approve-update-btn {
         width: 100%;
         justify-content: center;
+    }
+
+    .review-detail-item ul {
+        padding-left: 28px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .review-spinner {
+        animation: none;
+    }
+
+    .review-score-bar span {
+        transition: none;
+    }
+
+    .jira-review-input-row button:hover:not(:disabled),
+    .jira-approve-update-btn:hover:not(:disabled) {
+        transform: none;
     }
 }

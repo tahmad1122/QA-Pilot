@@ -22,7 +22,8 @@ const ICONS = {
     list: ["M10 6h11", "M10 12h11", "M10 18h11", "M4 6h1v4", "M4 10h2", "M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"],
     align: ["M17 10H3", "M21 6H3", "M21 14H3", "M17 18H3"],
     external: ["M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", "M15 3h6v6", "M10 14L21 3"],
-    plus: ["M12 5v14", "M5 12h14"]
+    plus: ["M12 5v14", "M5 12h14"],
+    sparkles: ["M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z", "M19 16v4", "M17 18h4"]
 };
 
 function Icon({ name, size = 16 }) {
@@ -68,6 +69,7 @@ function BugTicketGenerator() {
     const [editForm, setEditForm] = useState({});
     const [savingEdit, setSavingEdit] = useState(false);
     const [expandedTickets, setExpandedTickets] = useState({});
+    const [statusFilter, setStatusFilter] = useState("ALL");
 
     // Load previously generated bug tickets
     useEffect(() => {
@@ -310,33 +312,36 @@ function BugTicketGenerator() {
         (ticket) => ticket.reviewStatus === "REJECTED"
     ).length;
 
+    // Filter tickets by review status or Jira creation state
+    const filteredBugTickets = bugTickets.filter((ticket) => {
+        if (statusFilter === "ALL") return true;
+        if (statusFilter === "JIRA_CREATED") return Boolean(ticket.jiraIssueKey);
+        return String(ticket.reviewStatus || "PENDING").toUpperCase() === statusFilter;
+    });
+
     return (
         <div className="bug-ticket-page">
 
             <div className="bug-page-header">
-                <div className="bug-header-icon">
-                    <Icon name="bug" size={24} />
-                </div>
                 <div>
                     <h1>Bug Report Generator</h1>
                     <p>
                         Turn a one-line bug title into a structured defect
-                        report with steps to reproduce, expected and actual
-                        results. Review and approve it before creating the
-                        Jira issue.
+                        report with steps to reproduce and expected and actual
+                        results. Review and approve it before creating a Jira
+                        issue.
                     </p>
                 </div>
             </div>
 
-            
 
             {/* Bug title input form */}
             <div className="bug-generator-card">
 
-                <h2>Generate Bug Report</h2>
+                <h2>Bug Details</h2>
 
                 <p>
-                    Describe the defect in one line. The AI will draft the
+                    Describe the defect in one line and the AI will draft the
                     full report for your review.
                 </p>
 
@@ -362,7 +367,7 @@ function BugTicketGenerator() {
                         className="bug-generate-btn"
                         disabled={generating}
                     >
-                        <Icon name="plus" size={16} />
+                        <Icon name="sparkles" size={16} />
                         {generating
                             ? "Generating…"
                             : "Generate Bug Report"}
@@ -375,14 +380,14 @@ function BugTicketGenerator() {
 
             {/* Success and error messages */}
             {message && (
-                <div className="bug-success-message">
+                <div className="bug-success-message" role="status">
                     <Icon name="checkCircle" size={18} />
                     <span>{message}</span>
                 </div>
             )}
 
             {error && (
-                <div className="bug-error-message">
+                <div className="bug-error-message" role="alert">
                     <Icon name="alert" size={18} />
                     <span>{error}</span>
                 </div>
@@ -398,6 +403,7 @@ function BugTicketGenerator() {
                         <span className="bug-stat-icon total"><Icon name="file" size={18} /></span>
                     </div>
                     <h2>{bugTickets.length}</h2>
+                    <p>Saved in QA Pilot</p>
                 </div>
 
                 <div className="bug-stat-card">
@@ -406,6 +412,7 @@ function BugTicketGenerator() {
                         <span className="bug-stat-icon pending"><Icon name="clock" size={18} /></span>
                     </div>
                     <h2>{pendingCount}</h2>
+                    <p>Awaiting review</p>
                 </div>
 
                 <div className="bug-stat-card">
@@ -414,6 +421,7 @@ function BugTicketGenerator() {
                         <span className="bug-stat-icon approved"><Icon name="check" size={18} /></span>
                     </div>
                     <h2>{approvedCount}</h2>
+                    <p>Ready for Jira</p>
                 </div>
 
                 <div className="bug-stat-card">
@@ -422,6 +430,7 @@ function BugTicketGenerator() {
                         <span className="bug-stat-icon rejected"><Icon name="x" size={18} /></span>
                     </div>
                     <h2>{rejectedCount}</h2>
+                    <p>Not sent to Jira</p>
                 </div>
 
             </div>
@@ -432,27 +441,73 @@ function BugTicketGenerator() {
                 <div className="bug-list-header">
                     <h2>Bug Reports</h2>
 
-                    <button
-                        type="button"
-                        onClick={fetchBugTickets}
-                        className="bug-refresh-btn"
-                    >
-                        <Icon name="refresh" size={15} />
-                        Refresh
-                    </button>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                        <label htmlFor="bug-status-filter" style={{ fontSize: "13px", color: "#64748b", fontWeight: 500 }}>
+                            Filter:
+                        </label>
+                        <select
+                            id="bug-status-filter"
+                            value={statusFilter}
+                            onChange={(event) => setStatusFilter(event.target.value)}
+                            aria-label="Filter bug reports by status"
+                            style={{
+                                minWidth: "160px",
+                                padding: "9px 12px",
+                                border: "1px solid #dbe2ea",
+                                borderRadius: "8px",
+                                background: "#ffffff",
+                                color: "#334155",
+                                fontSize: "13px",
+                                cursor: "pointer"
+                            }}
+                        >
+                            <option value="ALL">All Tickets ({bugTickets.length})</option>
+                            <option value="PENDING">Pending ({pendingCount})</option>
+                            <option value="APPROVED">Approved ({approvedCount})</option>
+                            <option value="REJECTED">Rejected ({rejectedCount})</option>
+                            <option value="JIRA_CREATED">Created in Jira ({bugTickets.filter((ticket) => Boolean(ticket.jiraIssueKey)).length})</option>
+                        </select>
+
+                        <button
+                            type="button"
+                            onClick={fetchBugTickets}
+                            className="bug-refresh-btn"
+                            disabled={loading}
+                        >
+                            <Icon name="refresh" size={15} />
+                            {loading ? "Refreshing…" : "Refresh"}
+                        </button>
+                    </div>
                 </div>
 
                 {loading ? (
-                    <p>Loading bug reports…</p>
+                    <div className="bug-loading" role="status">
+                        <span className="bug-spinner"></span>
+                        Loading bug reports…
+                    </div>
                 ) : bugTickets.length === 0 ? (
                     <div className="bug-empty-state">
                         <span className="bug-empty-icon"><Icon name="bug" size={26} /></span>
                         <strong>No bug reports yet</strong>
-                        <span>Enter a bug title above to generate the first one.</span>
+                        <span>Enter a bug title above to create your first bug report.</span>
+                    </div>
+                ) : filteredBugTickets.length === 0 ? (
+                    <div className="bug-empty-state">
+                        <span className="bug-empty-icon"><Icon name="file" size={26} /></span>
+                        <strong>No matching bug reports</strong>
+                        <span>There are no tickets in the selected filter.</span>
+                        <button
+                            type="button"
+                            className="bug-refresh-btn"
+                            onClick={() => setStatusFilter("ALL")}
+                            style={{ marginTop: "12px" }}
+                        >
+                            Show all tickets
+                        </button>
                     </div>
                 ) : (
 
-                    bugTickets.map((ticket) => {
+                    filteredBugTickets.map((ticket) => {
 
                         const isEditing = editingTicketId === ticket.id;
                         const isOpen = Boolean(expandedTickets[ticket.id]) || isEditing;
@@ -525,8 +580,9 @@ function BugTicketGenerator() {
                                 <div className="bug-edit-form">
 
                                     <div className="bug-edit-field">
-                                        <label>Bug title</label>
+                                        <label htmlFor={`edit-bugTitle-${ticket.id}`}>Bug title</label>
                                         <textarea
+                                            id={`edit-bugTitle-${ticket.id}`}
                                             name="bugTitle"
                                             value={editForm.bugTitle}
                                             onChange={handleEditChange}
@@ -535,8 +591,9 @@ function BugTicketGenerator() {
                                     </div>
 
                                     <div className="bug-edit-field">
-                                        <label>Summary</label>
+                                        <label htmlFor={`edit-summary-${ticket.id}`}>Summary</label>
                                         <textarea
+                                            id={`edit-summary-${ticket.id}`}
                                             name="summary"
                                             value={editForm.summary}
                                             onChange={handleEditChange}
@@ -545,8 +602,9 @@ function BugTicketGenerator() {
                                     </div>
 
                                     <div className="bug-edit-field">
-                                        <label>Description</label>
+                                        <label htmlFor={`edit-description-${ticket.id}`}>Description</label>
                                         <textarea
+                                            id={`edit-description-${ticket.id}`}
                                             name="description"
                                             value={editForm.description}
                                             onChange={handleEditChange}
@@ -555,8 +613,9 @@ function BugTicketGenerator() {
                                     </div>
 
                                     <div className="bug-edit-field">
-                                        <label>Steps to reproduce</label>
+                                        <label htmlFor={`edit-steps-${ticket.id}`}>Steps to reproduce</label>
                                         <textarea
+                                            id={`edit-steps-${ticket.id}`}
                                             name="stepsToReproduce"
                                             value={editForm.stepsToReproduce}
                                             onChange={handleEditChange}
@@ -567,8 +626,9 @@ function BugTicketGenerator() {
                                     <div className="bug-edit-grid">
 
                                         <div className="bug-edit-field">
-                                            <label>Expected result</label>
+                                            <label htmlFor={`edit-expected-${ticket.id}`}>Expected result</label>
                                             <textarea
+                                                id={`edit-expected-${ticket.id}`}
                                                 name="expectedResult"
                                                 value={editForm.expectedResult}
                                                 onChange={handleEditChange}
@@ -577,8 +637,9 @@ function BugTicketGenerator() {
                                         </div>
 
                                         <div className="bug-edit-field">
-                                            <label>Actual result</label>
+                                            <label htmlFor={`edit-actual-${ticket.id}`}>Actual result</label>
                                             <textarea
+                                                id={`edit-actual-${ticket.id}`}
                                                 name="actualResult"
                                                 value={editForm.actualResult}
                                                 onChange={handleEditChange}
@@ -586,105 +647,80 @@ function BugTicketGenerator() {
                                             />
                                         </div>
 
-                                        {/* <div className="bug-edit-field">
-                                            <label>Severity</label>
-                                            <input
+                                        <div className="bug-edit-field">
+                                            <label htmlFor={`edit-severity-${ticket.id}`}>Severity</label>
+
+                                            <select
+                                                id={`edit-severity-${ticket.id}`}
                                                 name="severity"
-                                                value={editForm.severity}
+                                                value={editForm.severity || ""}
                                                 onChange={handleEditChange}
-                                            />
-                                        </div> */}
-
-    <div className="bug-edit-field">
-    <label>Severity</label>
-
-    <select
-    
-        name="severity"
-        value={editForm.severity || ""}
-        onChange={handleEditChange}
-    >
-        <option value="" disabled>Select severity</option>
-        {editForm.severity &&
-         !["Critical", "High", "Medium", "Low"].includes(editForm.severity) && (
-            <option value={editForm.severity}>
-                {editForm.severity}
-            </option>
-        )}
-        <option value="Critical">Critical</option>
-        <option value="High">High</option>
-        <option value="Medium">Medium</option>
-        <option value="Low">Low</option>
-    </select>
-</div>
-
-                                        {/* <div className="bug-edit-field">
-                                            <label>Priority</label>
-                                            <input
-                                                name="priority"
-                                                value={editForm.priority}
-                                                onChange={handleEditChange}
-                                            />
-                                        </div> */}
+                                            >
+                                                <option value="" disabled>Select severity</option>
+                                                {editForm.severity &&
+                                                 !["Critical", "High", "Medium", "Low"].includes(editForm.severity) && (
+                                                    <option value={editForm.severity}>
+                                                        {editForm.severity}
+                                                    </option>
+                                                )}
+                                                <option value="Critical">Critical</option>
+                                                <option value="High">High</option>
+                                                <option value="Medium">Medium</option>
+                                                <option value="Low">Low</option>
+                                            </select>
+                                        </div>
 
                                         <div className="bug-edit-field">
-    <label>Priority</label>
+                                            <label htmlFor={`edit-priority-${ticket.id}`}>Priority</label>
 
-    <select
-        name="priority"
-        value={editForm.priority || ""}
-        onChange={handleEditChange}
-    >
-        <option value="" disabled>Select priority</option>
-        {editForm.priority &&
-         !["Highest", "High", "Medium", "Low", "Lowest"].includes(editForm.priority) && (
-            <option value={editForm.priority}>
-                {editForm.priority}
-            </option>
-        )}
-        <option value="Highest">Highest</option>
-        <option value="High">High</option>
-        <option value="Medium">Medium</option>
-        <option value="Low">Low</option>
-        <option value="Lowest">Lowest</option>
-    </select>
-</div>
+                                            <select
+                                                id={`edit-priority-${ticket.id}`}
+                                                name="priority"
+                                                value={editForm.priority || ""}
+                                                onChange={handleEditChange}
+                                            >
+                                                <option value="" disabled>Select priority</option>
+                                                {editForm.priority &&
+                                                 !["Highest", "High", "Medium", "Low", "Lowest"].includes(editForm.priority) && (
+                                                    <option value={editForm.priority}>
+                                                        {editForm.priority}
+                                                    </option>
+                                                )}
+                                                <option value="Highest">Highest</option>
+                                                <option value="High">High</option>
+                                                <option value="Medium">Medium</option>
+                                                <option value="Low">Low</option>
+                                                <option value="Lowest">Lowest</option>
+                                            </select>
+                                        </div>
 
                                     </div>
 
-                                    {/* <div className="bug-edit-field">
-                                        <label>Environment</label>
-                                        <input
-                                            name="environment"
-                                            value={editForm.environment}
-                                            onChange={handleEditChange}
-                                        />
-                                    </div> */}
-
                                     <div className="bug-edit-field">
-    <label>Environment</label>
+                                        <label htmlFor={`edit-environment-${ticket.id}`}>Environment</label>
 
-    <select
-        name="environment"
-        value={editForm.environment || ""}
-        onChange={handleEditChange}
-    >
-        <option value="" disabled>Select environment</option>
-        {editForm.environment &&
-         !["Production", "Staging", "QA", "UAT", "Development", "Pre-Production", "Other"].includes(editForm.environment) && (
-            <option value={editForm.environment}>
-                {editForm.environment}
-            </option>
-        )}
-        <option value="Production">Production</option>
-        <option value="Staging">Staging</option>
-        <option value="QA">QA</option>
-        <option value="UAT">UAT</option>
-        <option value="Development">Development</option>
-        <option value="Pre-Production">Pre-Production</option>
-        <option value="Other">Other</option>
-    </select>
-</div>
+                                        <select
+                                            id={`edit-environment-${ticket.id}`}
+                                            name="environment"
+                                            value={editForm.environment || ""}
+                                            onChange={handleEditChange}
+                                        >
+                                            <option value="" disabled>Select environment</option>
+                                            {editForm.environment &&
+                                             !["Production", "Staging", "QA", "UAT", "Development", "Pre-Production", "Other"].includes(editForm.environment) && (
+                                                <option value={editForm.environment}>
+                                                    {editForm.environment}
+                                                </option>
+                                            )}
+                                            <option value="Production">Production</option>
+                                            <option value="Staging">Staging</option>
+                                            <option value="QA">QA</option>
+                                            <option value="UAT">UAT</option>
+                                            <option value="Development">Development</option>
+                                            <option value="Pre-Production">Pre-Production</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
 
                                     <div className="bug-edit-actions">
 

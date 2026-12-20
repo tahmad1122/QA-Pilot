@@ -49,46 +49,6 @@ function JiraTicketReviewer() {
     const [successMessage, setSuccessMessage] = useState("");
     const [isApproved, setIsApproved] = useState(false);
 
-    // Fetch and analyze Jira ticket
-    // const handleReview = async () => {
-    //     if (!issueKey.trim()) {
-    //         setError("Enter a Jira issue key to start the review.");
-    //         return;
-    //     }
-
-    //     try {
-    //         setLoading(true);
-    //         setError("");
-    //         setSuccessMessage("");
-    //         setReview(null);
-    //         setIsApproved(false);
-
-    //         const response = await fetch(
-    //             `${API_URL}/${encodeURIComponent(issueKey.trim())}`,
-    //             {
-    //                 method: "POST"
-    //             }
-    //         );
-
-    //         const data = await response.json();
-
-    //         if (!response.ok) {
-    //             throw new Error(
-    //                 data.message ||
-    //                 data.error ||
-    //                 "Unable to review the Jira ticket."
-    //             );
-    //         }
-
-    //         setReview(data);
-
-    //     } catch (err) {
-    //         setError(err.message);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
-
 const handleReview = async () => {
     if (!issueKey.trim()) {
         setError("Please enter a Jira issue key.");
@@ -243,15 +203,12 @@ const handleReview = async () => {
 
             {/* Page Header */}
             <div className="jira-reviewer-header">
-                <div className="review-header-icon">
-                    <Icon name="shield" size={24} />
-                </div>
                 <div>
                     <h1>Ticket Quality Review</h1>
                     <p>
-                        Evaluate a Jira issue against quality criteria and
-                        apply AI-recommended improvements to its summary and
-                        description.
+                        Evaluate a Jira issue for completeness and clarity,
+                        then apply AI-recommended improvements to its summary
+                        and description.
                     </p>
                 </div>
             </div>
@@ -290,13 +247,14 @@ const handleReview = async () => {
                 </div>
 
                 <small>
-                    Enter an existing Jira issue key to start the AI quality review.
+                    The AI reviews the summary and description of an existing
+                    Jira issue. Nothing is changed in Jira until you approve.
                 </small>
             </div>
 
             {/* Error Message */}
             {error && (
-                <div className="jira-review-error">
+                <div className="jira-review-error" role="alert">
                     <Icon name="alert" size={18} />
                     <span>{error}</span>
                 </div>
@@ -304,7 +262,7 @@ const handleReview = async () => {
 
             {/* Success Message */}
             {successMessage && (
-                <div className="jira-review-success">
+                <div className="jira-review-success" role="status">
                     <Icon name="checkCircle" size={18} />
                     {successMessage}
                 </div>
@@ -312,7 +270,7 @@ const handleReview = async () => {
 
             {/* Loading */}
             {loading && (
-                <div className="jira-review-loading">
+                <div className="jira-review-loading" role="status">
                     <div className="review-spinner"></div>
                     <span>Analyzing ticket quality…</span>
                 </div>
@@ -350,7 +308,14 @@ const handleReview = async () => {
                                 {review.qualityScore}/100
                             </div>
 
-                            <div className="review-score-bar">
+                            <div
+                                className="review-score-bar"
+                                role="progressbar"
+                                aria-label="Quality score"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-valuenow={scoreWidth}
+                            >
                                 <span
                                     className={getScoreClass(review.qualityScore)}
                                     style={{ width: `${scoreWidth}%` }}
@@ -377,45 +342,55 @@ const handleReview = async () => {
                     <div className="jira-review-stats">
 
                         <div className="jira-review-stat-card">
-                            <span className="stat-icon-tile tile-green">
-                                <Icon name="checkCircle" size={18} />
-                            </span>
-                            <span className="stat-number stat-green">
+                            <div className="review-stat-top">
+                                <span className="stat-title">Strengths</span>
+                                <span className="stat-icon-tile tile-green">
+                                    <Icon name="checkCircle" size={18} />
+                                </span>
+                            </div>
+                            <span className="stat-number">
                                 {strengths.length}
                             </span>
-                            <span className="stat-title">Strengths</span>
+                            <span className="stat-desc">What the ticket does well</span>
                         </div>
 
                         <div className="jira-review-stat-card">
-                            <span className="stat-icon-tile tile-orange">
-                                <Icon name="help" size={18} />
-                            </span>
-                            <span className="stat-number stat-orange">
+                            <div className="review-stat-top">
+                                <span className="stat-title">Missing information</span>
+                                <span className="stat-icon-tile tile-orange">
+                                    <Icon name="help" size={18} />
+                                </span>
+                            </div>
+                            <span className="stat-number">
                                 {missingInformation.length}
                             </span>
-                            <span className="stat-title">
-                                Missing information
-                            </span>
+                            <span className="stat-desc">Details to add</span>
                         </div>
 
                         <div className="jira-review-stat-card">
-                            <span className="stat-icon-tile tile-red">
-                                <Icon name="alert" size={18} />
-                            </span>
-                            <span className="stat-number stat-red">
+                            <div className="review-stat-top">
+                                <span className="stat-title">Issues found</span>
+                                <span className="stat-icon-tile tile-red">
+                                    <Icon name="alert" size={18} />
+                                </span>
+                            </div>
+                            <span className="stat-number">
                                 {issuesFound.length}
                             </span>
-                            <span className="stat-title">Issues found</span>
+                            <span className="stat-desc">Problems detected</span>
                         </div>
 
                         <div className="jira-review-stat-card">
-                            <span className="stat-icon-tile tile-blue">
-                                <Icon name="bulb" size={18} />
-                            </span>
-                            <span className="stat-number stat-blue">
+                            <div className="review-stat-top">
+                                <span className="stat-title">Suggestions</span>
+                                <span className="stat-icon-tile tile-blue">
+                                    <Icon name="bulb" size={18} />
+                                </span>
+                            </div>
+                            <span className="stat-number">
                                 {suggestions.length}
                             </span>
-                            <span className="stat-title">Suggestions</span>
+                            <span className="stat-desc">Recommended improvements</span>
                         </div>
 
                     </div>
@@ -546,7 +521,7 @@ const handleReview = async () => {
 
                         {/* Recommended Summary */}
                         <div className="recommendation-field">
-                            <label>
+                            <label htmlFor="recommendedSummary">
                                 <Icon name="edit" size={14} />
                                 Recommended summary
                             </label>
@@ -557,6 +532,7 @@ const handleReview = async () => {
                                 </div>
                             ) : (
                                 <textarea
+                                    id="recommendedSummary"
                                     className="review-edit-textarea"
                                     value={review.recommendedSummary || ""}
                                     onChange={(e) =>
@@ -572,7 +548,7 @@ const handleReview = async () => {
 
                         {/* Recommended Description */}
                         <div className="recommendation-field">
-                            <label>
+                            <label htmlFor="recommendedDescription">
                                 <Icon name="file" size={14} />
                                 Recommended description
                             </label>
@@ -583,6 +559,7 @@ const handleReview = async () => {
                                 </div>
                             ) : (
                                 <textarea
+                                    id="recommendedDescription"
                                     className="review-edit-textarea recommended-description"
                                     value={review.recommendedDescription || ""}
                                     onChange={(e) =>

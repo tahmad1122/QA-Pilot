@@ -1,10 +1,59 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import "./App.css";
 import BugTicketGenerator from "./BugTicketGenerator";
 import JiraTicketReviewer from "./JiraTicketReviewer";
+import HomeDashboard from "./HomeDashboard";
 
 const API_URL = "http://localhost:8080/api/test-cases";
+
+// ==========================================
+// ICONS (inline SVG, same style as the dashboard)
+// ==========================================
+
+const ICON_PATHS = {
+  home: ["M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", "M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"],
+  testCases: ["m3 17 2 2 4-4", "m3 7 2 2 4-4", "M13 6h8", "M13 12h8", "M13 18h8"],
+  bug: ["M8 2l1.88 1.88", "M14.12 3.88 16 2", "M9 7.13v-1a3 3 0 0 1 6 0v1", "M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z", "M12 20v-9", "M6.5 9H3", "M6 13H2", "M17.5 9H21", "M18 13h4"],
+  clipboardCheck: ["M9 5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2", "M9 3h6v4H9z", "m9 14 2 2 4-4"],
+  history: ["M3 12a9 9 0 1 0 2.6-6.4L3 8", "M3 3v5h5", "M12 7v5l3 2"],
+  settings: ["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.5 2.6-.2-.1a1.7 1.7 0 0 0-1.9.3l-.1.1h-3l-.1-.2a1.7 1.7 0 0 0-1.5-1 1.7 1.7 0 0 0-1.5 1l-.1.2h-3l-.1-.2a1.7 1.7 0 0 0-1.9-.3l-.2.1-1.5-2.6.1-.1A1.7 1.7 0 0 0 3.6 15l-.1-.2v-3l.2-.1a1.7 1.7 0 0 0 1-1.5 1.7 1.7 0 0 0-1-1.5l-.2-.1v-3l.2-.1a1.7 1.7 0 0 0 .3-1.9l-.1-.2 2.6-1.5.1.1a1.7 1.7 0 0 0 1.9.3l.2-.1h3l.1.2a1.7 1.7 0 0 0 1.5 1 1.7 1.7 0 0 0 1.5-1l.1-.2h3l.1.2a1.7 1.7 0 0 0 1.9.3l.2-.1 1.5 2.6-.1.1a1.7 1.7 0 0 0-.3 1.9l.1.2v3l-.2.1a1.7 1.7 0 0 0-1 1.5 1.7 1.7 0 0 0 1 1.5l.2.1v3z"],
+  sparkles: ["M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z", "M19 16v4", "M17 18h4"],
+  pencil: ["M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z", "m15 5 4 4"],
+  upload: ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m17 8-5-5-5 5", "M12 3v12"],
+  download: ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m7 10 5 5 5-5", "M12 15V3"],
+  search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "m21 21-4.3-4.3"],
+  info: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 16v-4", "M12 8h.01"],
+  check: ["M20 6 9 17l-5-5"],
+  x: ["M18 6 6 18", "m6 6 12 12"],
+  eraser: ["m7 21 14-14a2.828 2.828 0 0 0-4-4L3 17a2.828 2.828 0 0 0 0 4l2 2h12", "m9 15 6 6"],
+  clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"],
+  fileText: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "M8 13h8", "M8 17h8", "M8 9h2"],
+  chevronDown: ["m6 9 6 6 6-6"],
+  chevronRight: ["m9 18 6-6-6-6"],
+  arrowRight: ["M5 12h14", "m12 5 7 7-7 7"],
+};
+
+function Icon({ name, size = 18, className = "" }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {(ICON_PATHS[name] || []).map((path, index) => (
+        <path key={`${name}-${index}`} d={path} />
+      ))}
+    </svg>
+  );
+}
 
 function App() {
 
@@ -12,10 +61,16 @@ function App() {
   // GENERAL APPLICATION STATES
   // ==========================================
 
-  const [activeModule, setActiveModule] = useState("test-cases");
+  const [activeModule, setActiveModule] = useState("home");
 
   const [requirement, setRequirement] = useState("");
+  // All saved records (used by Home and History)
   const [testCases, setTestCases] = useState([]);
+  // Only the currently selected generation batch (used by this screen)
+  const [currentBatchCases, setCurrentBatchCases] = useState([]);
+  const [currentBatchId, setCurrentBatchId] = useState("");
+  const [testCasesLoading, setTestCasesLoading] = useState(true);
+  const [testCasesError, setTestCasesError] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -23,6 +78,8 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [expandedRows, setExpandedRows] = useState({});
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
 
   // ==========================================
@@ -41,7 +98,7 @@ function App() {
 
   const getFriendlyError = async (response) => {
 
-    let data = null;
+    let data;
 
     try {
       data = await response.json();
@@ -85,11 +142,28 @@ function App() {
   // LOAD SAVED TEST CASES
   // ==========================================
 
+  // Automatically dismiss success messages after a few seconds.
+  useEffect(() => {
+    if (!successMessage) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setSuccessMessage("");
+    }, 4000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [successMessage]);
+
+
   useEffect(() => {
 
     const loadTestCases = async () => {
 
       try {
+
+        setTestCasesLoading(true);
+        setTestCasesError("");
 
         const response = await fetch(API_URL);
 
@@ -99,11 +173,60 @@ function App() {
 
         const data = await response.json();
 
-        setTestCases(Array.isArray(data) ? data : []);
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected test case response received from the server.");
+        }
+
+        // Keep all saved records available for Home and History.
+        setTestCases(data);
+
+        // Restore the current generation batch after a page refresh.
+        const savedBatchId = window.localStorage.getItem(
+          "qaPilotCurrentBatchId"
+        );
+
+        if (savedBatchId) {
+          try {
+            const batchResponse = await fetch(
+              `${API_URL}/batch/${encodeURIComponent(savedBatchId)}`
+            );
+
+            if (!batchResponse.ok) {
+              throw new Error("Unable to restore the previous batch.");
+            }
+
+            const batchData = await batchResponse.json();
+
+            if (!Array.isArray(batchData) || batchData.length === 0) {
+              throw new Error("The saved batch was not found.");
+            }
+
+            const matchingBatch = batchData.filter(
+              (item) => item.batchId === savedBatchId
+            );
+
+            if (matchingBatch.length === 0) {
+              throw new Error("The saved batch contains no matching records.");
+            }
+
+            setCurrentBatchId(savedBatchId);
+            setCurrentBatchCases(matchingBatch);
+          } catch (batchError) {
+            console.warn("Restoring current batch failed:", batchError);
+            window.localStorage.removeItem("qaPilotCurrentBatchId");
+            setCurrentBatchId("");
+            setCurrentBatchCases([]);
+          }
+        }
 
       } catch (err) {
 
         console.error("Loading test cases failed:", err);
+        setTestCasesError(err.message || "Unable to load saved test cases.");
+
+      } finally {
+
+        setTestCasesLoading(false);
 
       }
 
@@ -131,7 +254,6 @@ function App() {
 
     setLoading(true);
     setError("");
-    setTestCases([]);
     setExpandedRows({});
 
     try {
@@ -174,7 +296,33 @@ function App() {
         reviewStatus: testCase.reviewStatus || "PENDING",
       }));
 
-      setTestCases(updatedTestCases);
+      const newBatchId = updatedTestCases[0]?.batchId;
+
+      if (
+        !newBatchId ||
+        updatedTestCases.some((testCase) => testCase.batchId !== newBatchId)
+      ) {
+        throw new Error(
+          "The server did not return a valid generation batch. Please check the backend batch configuration."
+        );
+      }
+
+      setCurrentBatchId(newBatchId);
+      window.localStorage.setItem("qaPilotCurrentBatchId", newBatchId);
+      setCurrentBatchCases(updatedTestCases);
+
+      // Add the new batch to the all-records list without removing older records.
+      setTestCases((previousTestCases) => {
+        const recordsById = new Map(
+          previousTestCases.map((item) => [item.testCaseId, item])
+        );
+
+        updatedTestCases.forEach((item) => {
+          recordsById.set(item.testCaseId, item);
+        });
+
+        return Array.from(recordsById.values());
+      });
 
       setStatusFilter("ALL");
       setSearchTerm("");
@@ -282,7 +430,6 @@ function App() {
 
     setLoading(true);
     setError("");
-    setTestCases([]);
     setExpandedRows({});
 
     try {
@@ -364,7 +511,33 @@ function App() {
         reviewStatus: testCase.reviewStatus || "PENDING",
       }));
 
-      setTestCases(updatedTestCases);
+      const newBatchId = updatedTestCases[0]?.batchId;
+
+      if (
+        !newBatchId ||
+        updatedTestCases.some((testCase) => testCase.batchId !== newBatchId)
+      ) {
+        throw new Error(
+          "The server did not return a valid generation batch. Please check the backend batch configuration."
+        );
+      }
+
+      setCurrentBatchId(newBatchId);
+      window.localStorage.setItem("qaPilotCurrentBatchId", newBatchId);
+      setCurrentBatchCases(updatedTestCases);
+
+      // Add the new batch to the all-records list without removing older records.
+      setTestCases((previousTestCases) => {
+        const recordsById = new Map(
+          previousTestCases.map((item) => [item.testCaseId, item])
+        );
+
+        updatedTestCases.forEach((item) => {
+          recordsById.set(item.testCaseId, item);
+        });
+
+        return Array.from(recordsById.values());
+      });
 
       setStatusFilter("ALL");
       setSearchTerm("");
@@ -400,7 +573,7 @@ function App() {
 
   const handleReview = async (index, status) => {
 
-    const testCase = testCases[index];
+    const testCase = currentBatchCases[index];
 
     if (!testCase || !testCase.testCaseId) {
 
@@ -442,9 +615,18 @@ function App() {
 
       const updatedTestCase = await response.json();
 
+      // Update the current batch and the all-records list.
+      setCurrentBatchCases((previousCases) =>
+        previousCases.map((item) =>
+          item.testCaseId === updatedTestCase.testCaseId
+            ? updatedTestCase
+            : item
+        )
+      );
+
       setTestCases((previousTestCases) =>
-        previousTestCases.map((item, currentIndex) =>
-          currentIndex === index
+        previousTestCases.map((item) =>
+          item.testCaseId === updatedTestCase.testCaseId
             ? updatedTestCase
             : item
         )
@@ -472,10 +654,15 @@ function App() {
 
   const handleExport = async () => {
 
+    if (!currentBatchId) {
+      alert("No current generation batch is selected.");
+      return;
+    }
+
     try {
 
       const response = await fetch(
-        `${API_URL}/export`
+        `${API_URL}/export/${encodeURIComponent(currentBatchId)}`
       );
 
       if (!response.ok) {
@@ -513,6 +700,35 @@ function App() {
 
 
   // ==========================================
+  // CLEAR CURRENT RESULTS (DATABASE RECORDS ARE PRESERVED)
+  // ==========================================
+
+  const handleClearCurrentResults = () => {
+
+    if (!currentBatchId && currentBatchCases.length === 0) {
+      return;
+    }
+
+    // Open the in-app confirmation dialog instead of a browser alert/confirm.
+    setShowClearConfirm(true);
+  };
+
+  const confirmClearCurrentResults = () => {
+
+    // This only resets the frontend selection. No delete API is called.
+    setCurrentBatchCases([]);
+    setCurrentBatchId("");
+    window.localStorage.removeItem("qaPilotCurrentBatchId");
+    setSearchTerm("");
+    setStatusFilter("ALL");
+    setExpandedRows({});
+    setError("");
+    setShowClearConfirm(false);
+    setSuccessMessage("Current results cleared successfully. Your saved test cases are safe.");
+  };
+
+
+  // ==========================================
   // EXPAND OR COLLAPSE TEST CASE DETAILS
   // ==========================================
 
@@ -530,17 +746,17 @@ function App() {
   // DASHBOARD STATISTICS
   // ==========================================
 
-  const totalCount = testCases.length;
+  const totalCount = currentBatchCases.length;
 
-  const approvedCount = testCases.filter(
+  const approvedCount = currentBatchCases.filter(
     (testCase) => testCase.reviewStatus === "APPROVED"
   ).length;
 
-  const rejectedCount = testCases.filter(
+  const rejectedCount = currentBatchCases.filter(
     (testCase) => testCase.reviewStatus === "REJECTED"
   ).length;
 
-  const pendingCount = testCases.filter(
+  const pendingCount = currentBatchCases.filter(
     (testCase) => testCase.reviewStatus === "PENDING"
   ).length;
 
@@ -549,7 +765,7 @@ function App() {
   // SEARCH AND FILTER TEST CASES
   // ==========================================
 
-  const filteredTestCases = testCases
+  const filteredTestCases = currentBatchCases
 
     .map((testCase, index) => ({
       testCase,
@@ -646,137 +862,112 @@ function App() {
 
     <div className="app-shell">
 
-
-      {/* ======================================
-          SIDEBAR
-      ====================================== */}
+      {/* SIDEBAR */}
 
       <aside className="sidebar">
 
         <div className="brand">
 
-          <div className="brand-logo">
-            Q
-          </div>
+          <div className="brand-logo">Q</div>
 
           <div>
-
             <h2>QA Pilot</h2>
-
-            <span>AI-powered QA assistant </span>
-
+            <span>AI-powered QA assistant</span>
           </div>
 
         </div>
 
+        <div className="sidebar-label">Workspace</div>
 
-        <div className="sidebar-label">
-          Workspace
-        </div>
+        <nav className="sidebar-nav" aria-label="Main navigation">
 
+          <button
+            type="button"
+            className={`nav-item ${activeModule === "home" ? "active" : ""}`}
+            onClick={() => setActiveModule("home")}
+            aria-current={activeModule === "home" ? "page" : undefined}
+            aria-label="Home"
+            title="Home"
+          >
+            <span className="nav-icon"><Icon name="home" size={19} /></span>
+            <span>Home</span>
+            {activeModule === "home" && <span className="nav-arrow"><Icon name="chevronRight" size={16} /></span>}
+          </button>
 
-        <nav className="sidebar-nav">
-
-
-          {/* TEST CASE GENERATOR */}
-
-          <div
-            className={`nav-item ${
-              activeModule === "test-cases"
-                ? "active"
-                : ""
-            }`}
+          <button
+            type="button"
+            className={`nav-item ${activeModule === "test-cases" ? "active" : ""}`}
             onClick={() => setActiveModule("test-cases")}
-            style={{ cursor: "pointer" }}
+            aria-current={activeModule === "test-cases" ? "page" : undefined}
+            aria-label="Test Case Generator"
+            title="Test Case Generator"
           >
-
-            <span className="nav-icon">▦</span>
-
+            <span className="nav-icon"><Icon name="testCases" size={19} /></span>
             <span>Test Case Generator</span>
+            {activeModule === "test-cases" && <span className="nav-arrow"><Icon name="chevronRight" size={16} /></span>}
+          </button>
 
-            {activeModule === "test-cases" && (
-              <span className="nav-arrow">›</span>
-            )}
-
-          </div>
-
-
-          {/* BUG REPORT GENERATOR */}
-
-          <div
-            className={`nav-item ${
-              activeModule === "bug-tickets"
-                ? "active"
-                : ""
-            }`}
+          <button
+            type="button"
+            className={`nav-item ${activeModule === "bug-tickets" ? "active" : ""}`}
             onClick={() => setActiveModule("bug-tickets")}
-            style={{ cursor: "pointer" }}
+            aria-current={activeModule === "bug-tickets" ? "page" : undefined}
+            aria-label="Bug Report Generator"
+            title="Bug Report Generator"
           >
-
-            <span className="nav-icon">⌘</span>
-
+            <span className="nav-icon"><Icon name="bug" size={19} /></span>
             <span>Bug Report Generator</span>
+            {activeModule === "bug-tickets" && <span className="nav-arrow"><Icon name="chevronRight" size={16} /></span>}
+          </button>
 
-            {activeModule === "bug-tickets" && (
-              <span className="nav-arrow">›</span>
-            )}
-
-          </div>
-
-
-          {/* JIRA TICKET REVIEWER */}
-
-          <div
-            className={`nav-item ${
-              activeModule === "jira-reviewer"
-                ? "active"
-                : ""
-            }`}
+          <button
+            type="button"
+            className={`nav-item ${activeModule === "jira-reviewer" ? "active" : ""}`}
             onClick={() => setActiveModule("jira-reviewer")}
-            style={{ cursor: "pointer" }}
+            aria-current={activeModule === "jira-reviewer" ? "page" : undefined}
+            aria-label="Ticket Quality Review"
+            title="Ticket Quality Review"
           >
-
-            <span className="nav-icon">▤</span>
-
+            <span className="nav-icon"><Icon name="clipboardCheck" size={19} /></span>
             <span>Ticket Quality Review</span>
+            {activeModule === "jira-reviewer" && <span className="nav-arrow"><Icon name="chevronRight" size={16} /></span>}
+          </button>
 
-            {activeModule === "jira-reviewer" && (
-              <span className="nav-arrow">›</span>
-            )}
+          <button
+            type="button"
+            className={`nav-item ${activeModule === "history" ? "active" : ""}`}
+            onClick={() => setActiveModule("history")}
+            aria-current={activeModule === "history" ? "page" : undefined}
+            aria-label="History"
+            title="History"
+          >
+            <span className="nav-icon"><Icon name="history" size={19} /></span>
+            <span>History</span>
+            {activeModule === "history" && <span className="nav-arrow"><Icon name="chevronRight" size={16} /></span>}
+          </button>
 
-          </div>
-
+          <button type="button" className="nav-item disabled" disabled title="Settings are not available yet" aria-label="Settings (not available yet)">
+            <span className="nav-icon"><Icon name="settings" size={19} /></span>
+            <span>Settings</span>
+            <span className="coming-soon">Coming soon</span>
+          </button>
 
         </nav>
-
-
-        {/* SIDEBAR BOTTOM */}
 
         <div className="sidebar-bottom">
 
           <div className="engine-card">
-
             <div className="engine-status">
-
-              <span className="online-dot"></span>
-
-              AI Engine
-
+               <span className="online-dot"></span>
+              AI PROVIDER
             </div>
-
-            <h4>Powered by Groq LLM</h4>
-
-            <p>LLM-assisted test design</p>
-
+            <h4>Groq LLM</h4>
+            <p>Powers test cases, bug reports and ticket reviews.</p>
           </div>
 
-
           <div className="sidebar-version">
-
-            <span>AI QA Assistant</span>
-
+            <span>QA Pilot</span>
             <span>v1.0</span>
-
           </div>
 
         </div>
@@ -784,14 +975,9 @@ function App() {
       </aside>
 
 
-      {/* ======================================
-          MAIN WORKSPACE
-      ====================================== */}
+      {/* MAIN WORKSPACE */}
 
       <main className="main-content">
-
-
-        {/* TOP NAVIGATION */}
 
         <header className="topbar">
 
@@ -799,38 +985,32 @@ function App() {
 
             Workspace <span>/</span>{" "}
 
-            {activeModule === "bug-tickets"
-              ? "Jira Bug Generator"
+            {activeModule === "home"
+              ? "Home"
+              : activeModule === "history"
+              ? "History"
+              : activeModule === "bug-tickets"
+              ? "Bug Report Generator"
               : activeModule === "jira-reviewer"
-              ? "Jira Ticket Reviewer"
+              ? "Ticket Quality Review"
               : "Test Case Generator"}
 
           </div>
 
-
           <div className="topbar-right">
 
             <div className="ai-indicator">
-
-              <span>✧</span>
-
+              <Icon name="sparkles" size={14} />
               AI-assisted
-
             </div>
-
 
             <div className="user-profile">
 
-              <div className="user-avatar">
-                QA
-              </div>
+              <div className="user-avatar">QA</div>
 
               <div className="user-info">
-
                 <strong>QA Workspace</strong>
-
                 <span>Test Management</span>
-
               </div>
 
             </div>
@@ -840,11 +1020,26 @@ function App() {
         </header>
 
 
-        {/* ======================================
-            OTHER MODULES
-        ====================================== */}
+        {activeModule === "home" ? (
 
-        {activeModule === "bug-tickets" ? (
+          <HomeDashboard
+            testCases={testCases}
+            testCasesLoading={testCasesLoading}
+            testCasesError={testCasesError}
+            onNavigate={setActiveModule}
+          />
+
+        ) : activeModule === "history" ? (
+
+          <HomeDashboard
+            view="history"
+            testCases={testCases}
+            testCasesLoading={testCasesLoading}
+            testCasesError={testCasesError}
+            onNavigate={setActiveModule}
+          />
+
+        ) : activeModule === "bug-tickets" ? (
 
           <BugTicketGenerator />
 
@@ -856,131 +1051,82 @@ function App() {
 
           <>
 
-
-            {/* ==================================
-                PAGE HEADING
-            ================================== */}
+            {/* PAGE HEADING */}
 
             <section className="page-heading">
 
               <div>
-
-                <div className="page-eyebrow">
-                  AI-assisted test design
-                </div>
-
                 <h1>Test Case Generator</h1>
-
                 <p>
-                  Convert requirements and user stories into structured,
-                  review-ready test cases with preconditions, steps,
-                  test data and expected results.
+                  Convert requirements and user stories into structured test
+                  cases with preconditions, steps, test data and expected results.
                 </p>
-
               </div>
 
-
               <div className="page-tag">
-
                 <span className="page-tag-dot"></span>
-
                 Powered by Groq
-
               </div>
 
             </section>
 
 
-            {/* ==================================
-                REQUIREMENT INPUT CARD
-            ================================== */}
+            {/* REQUIREMENT INPUT CARD */}
 
             <section className="generator-card">
-
-
-              {/* CARD HEADING */}
 
               <div className="generator-heading">
 
                 <div className="generator-title">
 
                   <div className="section-icon">
-                    ✧
+                    <Icon name="sparkles" size={20} />
                   </div>
 
                   <div>
-
-                    <h2>Generate Test Cases</h2>
-
-                    <p>
-                      Provide a requirement or upload a user story document.
-                    </p>
-
+                    <h2>Requirement Input</h2>
+                    <p>Enter a requirement or upload a document (PDF or DOCX).</p>
                   </div>
 
                 </div>
 
-
-                <span className="step-label">
-                  Step 1
-                </span>
-
               </div>
 
 
-              {/* ==================================
-                  INPUT MODE SWITCH
-              ================================== */}
+              {/* INPUT MODE SWITCH */}
 
-              <div className="input-mode-switch">
+              <div className="input-mode-switch" role="group" aria-label="Input method">
 
                 <button
                   type="button"
-                  className={`input-mode-tab ${
-                    inputMode === "text"
-                      ? "active"
-                      : ""
-                  }`}
+                  className={`input-mode-tab ${inputMode === "text" ? "active" : ""}`}
                   onClick={() => {
                     setInputMode("text");
                     setError("");
                   }}
                   disabled={loading}
+                  aria-pressed={inputMode === "text"}
                 >
-
-                  <span>✎</span>
-
+                  <Icon name="pencil" size={15} />
                   Write Requirement
-
                 </button>
-
 
                 <button
                   type="button"
-                  className={`input-mode-tab ${
-                    inputMode === "document"
-                      ? "active"
-                      : ""
-                  }`}
+                  className={`input-mode-tab ${inputMode === "document" ? "active" : ""}`}
                   onClick={() => {
                     setInputMode("document");
                     setError("");
                   }}
                   disabled={loading}
+                  aria-pressed={inputMode === "document"}
                 >
-
-                  <span>↥</span>
-
+                  <Icon name="upload" size={15} />
                   Upload Document
-
                 </button>
 
               </div>
 
-
-              {/* ==================================
-                  TEXT REQUIREMENT MODE
-              ================================== */}
 
               {inputMode === "text" ? (
 
@@ -989,7 +1135,6 @@ function App() {
                   <label htmlFor="requirement">
                     Requirement or user story
                   </label>
-
 
                   <textarea
                     id="requirement"
@@ -1001,17 +1146,12 @@ function App() {
                     rows="4"
                   />
 
-
                   <div className="generator-footer">
 
                     <div className="input-hint">
-
-                      <span>ⓘ</span>
-
-                      Include acceptance criteria, business rules, and expected results.
-
+                      <Icon name="info" size={15} />
+                      Tip: include acceptance criteria, business rules and expected results.
                     </div>
-
 
                     <button
                       type="button"
@@ -1030,27 +1170,12 @@ function App() {
                       ) : (
 
                         <>
-                          <span>✧</span>
+                          <Icon name="sparkles" size={16} />
                           Generate Test Cases
-                          <span className="button-arrow">→</span>
+                          <Icon name="arrowRight" size={16} />
                         </>
 
                       )}
-
-                    </button>
-
-
-                    <button
-                      type="button"
-                      className="generate-btn"
-                      onClick={handleExport}
-                      disabled={!testCases.some(
-                        testCase =>
-                          testCase.reviewStatus === "APPROVED"
-                      )}
-                    >
-
-                      Export Approved Test Cases
 
                     </button>
 
@@ -1060,17 +1185,9 @@ function App() {
 
               ) : (
 
-
-                /* ==================================
-                   DOCUMENT UPLOAD MODE
-                ================================== */
-
                 <>
 
                   <div className="document-upload-panel">
-
-
-                    {/* FILE INPUT */}
 
                     <input
                       ref={fileInputRef}
@@ -1085,33 +1202,24 @@ function App() {
                       }
                     />
 
-
-                    {/* UPLOAD AREA */}
-
                     <label
                       htmlFor="requirementFile"
                       className="document-upload-dropzone"
                     >
 
                       <span className="document-upload-icon">
-                        ↑
+                        <Icon name="upload" size={24} />
                       </span>
 
-
-                      <strong>
-                        Upload Requirement Document
-                      </strong>
-
+                      <strong>Upload requirement document</strong>
 
                       <span className="document-upload-description">
-                        Click here to browse your document
+                        Click to browse your files
                       </span>
-
 
                       <span className="document-upload-formats">
                         Supported formats: PDF and DOCX
                       </span>
-
 
                       <span className="document-browse-button">
                         Browse Files
@@ -1119,44 +1227,29 @@ function App() {
 
                     </label>
 
-
-                    {/* SELECTED DOCUMENT */}
-
                     {selectedFile && (
 
                       <div className="selected-document">
 
-
                         <div className="selected-document-info">
 
                           <span className="selected-document-icon">
-                            ▤
+                            <Icon name="fileText" size={22} />
                           </span>
 
-
                           <div>
-
-                            <strong>
-                              {selectedFile.name}
-                            </strong>
-
-                            <span>
-                              {(selectedFile.size / 1024).toFixed(2)} KB
-                            </span>
-
+                            <strong>{selectedFile.name}</strong>
+                            <span>{(selectedFile.size / 1024).toFixed(2)} KB</span>
                           </div>
 
                         </div>
-
 
                         <button
                           type="button"
                           className="remove-document-btn"
                           onClick={removeSelectedFile}
                         >
-
                           Remove
-
                         </button>
 
                       </div>
@@ -1165,19 +1258,12 @@ function App() {
 
                   </div>
 
-
-                  {/* DOCUMENT GENERATION FOOTER */}
-
                   <div className="generator-footer">
 
                     <div className="input-hint">
-
-                      <span>ⓘ</span>
-
-                      Upload a requirement or user story document.
-
+                      <Icon name="info" size={15} />
+                      Tip: upload a requirement document that includes acceptance criteria.
                     </div>
-
 
                     <button
                       type="button"
@@ -1196,27 +1282,12 @@ function App() {
                       ) : (
 
                         <>
-                          <span>✧</span>
+                          <Icon name="sparkles" size={16} />
                           Generate Test Cases
-                          <span className="button-arrow">→</span>
+                          <Icon name="arrowRight" size={16} />
                         </>
 
                       )}
-
-                    </button>
-
-
-                    <button
-                      type="button"
-                      className="generate-btn"
-                      onClick={handleExport}
-                      disabled={!testCases.some(
-                        testCase =>
-                          testCase.reviewStatus === "APPROVED"
-                      )}
-                    >
-
-                      Export Approved Test Cases
 
                     </button>
 
@@ -1226,15 +1297,10 @@ function App() {
 
               )}
 
-
-              {/* ERROR MESSAGE */}
-
               {error && (
 
-                <div className="error-message">
-
+                <div className="error-message" role="alert">
                   <strong>Error:</strong> {error}
-
                 </div>
 
               )}
@@ -1242,152 +1308,141 @@ function App() {
             </section>
 
 
-            {/* ==================================
-                DASHBOARD STATISTICS
-            ================================== */}
+            {/* STATISTICS */}
 
             <section className="stats-grid">
 
-
-              {/* TOTAL */}
-
               <div className="stat-card">
-
                 <div className="stat-top">
-
-                  <span className="stat-label">
-                    Total test cases
-                  </span>
-
-                  <span className="stat-icon total-icon">
-                    ▦
-                  </span>
-
+                  <span className="stat-label">Total test cases</span>
+                  <span className="stat-icon total-icon"><Icon name="testCases" size={18} /></span>
                 </div>
-
                 <h2>{totalCount}</h2>
-
                 <p>In the current suite</p>
-
               </div>
 
-
-              {/* APPROVED */}
-
               <div className="stat-card">
-
                 <div className="stat-top">
-
-                  <span className="stat-label">
-                    Approved
-                  </span>
-
-                  <span className="stat-icon approved-icon">
-                    ✓
-                  </span>
-
+                  <span className="stat-label">Approved</span>
+                  <span className="stat-icon approved-icon"><Icon name="check" size={18} /></span>
                 </div>
-
                 <h2>{approvedCount}</h2>
-
                 <p>Ready for execution</p>
-
               </div>
 
-
-              {/* REJECTED */}
-
               <div className="stat-card">
-
                 <div className="stat-top">
-
-                  <span className="stat-label">
-                    Rejected
-                  </span>
-
-                  <span className="stat-icon rejected-icon">
-                    ×
-                  </span>
-
+                  <span className="stat-label">Rejected</span>
+                  <span className="stat-icon rejected-icon"><Icon name="x" size={18} /></span>
                 </div>
-
                 <h2>{rejectedCount}</h2>
-
                 <p>Excluded from the suite</p>
-
               </div>
 
-
-              {/* PENDING */}
-
               <div className="stat-card">
-
                 <div className="stat-top">
-
-                  <span className="stat-label">
-                    Pending review
-                  </span>
-
-                  <span className="stat-icon pending-icon">
-                    ◷
-                  </span>
-
+                  <span className="stat-label">Pending review</span>
+                  <span className="stat-icon pending-icon"><Icon name="clock" size={18} /></span>
                 </div>
-
                 <h2>{pendingCount}</h2>
-
                 <p>Awaiting review</p>
-
               </div>
 
             </section>
 
 
-            {/* ==================================
-                TEST CASE REPOSITORY
-            ================================== */}
+            {/* TEST CASE REPOSITORY */}
 
             <section className="results-card">
-
-
-              {/* RESULTS HEADING */}
 
               <div className="results-heading">
 
                 <div>
-
                   <h2>Test Case Repository</h2>
-
-                  <p>
-                    Review AI-generated test cases, then approve or reject them before export.
-                  </p>
-
+                  <p>Review, approve or reject AI-generated test cases before export.</p>
                 </div>
 
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-end",
+                    gap: "10px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div className="results-count">
+                    {totalCount} in this suite
+                  </div>
 
-                <div className="results-count">
+                  <button
+                    type="button"
+                    onClick={handleExport}
+                    disabled={!currentBatchId || approvedCount === 0}
+                    title="Exports approved test cases from this batch only"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                      padding: "9px 13px",
+                      border: "1px solid var(--border-color, #d1d5db)",
+                      borderRadius: "9px",
+                      background: "var(--surface, #ffffff)",
+                      color: "var(--text-primary, #1f2937)",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      whiteSpace: "nowrap",
+                      cursor: "pointer",
+                      opacity: (!currentBatchId || approvedCount === 0) ? 0.5 : 1,
+                    }}
+                  >
+                    <Icon name="download" size={15} />
+                    Export to Excel ({approvedCount} approved)
+                  </button>
 
-                  {filteredTestCases.length} of {totalCount} test cases
-
+                  <button
+                    type="button"
+                    onClick={handleClearCurrentResults}
+                    disabled={!currentBatchId && currentBatchCases.length === 0}
+                    title="Clears the screen only. Your saved test cases are kept."
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "8px",
+                      padding: "9px 13px",
+                      border: "1px solid var(--border-color, #d1d5db)",
+                      borderRadius: "9px",
+                      background: "var(--surface, #ffffff)",
+                      color: "var(--text-primary, #374151)",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      whiteSpace: "nowrap",
+                      cursor: "pointer",
+                      opacity: (!currentBatchId && currentBatchCases.length === 0) ? 0.5 : 1,
+                    }}
+                  >
+                    <span style={{ color: "#b45353", display: "inline-flex" }}>
+                      <Icon name="eraser" size={15} />
+                    </span>
+                    <span style={{ color: "#b45353" }}>Clear view</span>
+                  </button>
                 </div>
 
               </div>
 
 
-              {/* ==================================
-                  SEARCH AND FILTER
-              ================================== */}
-
               <div className="table-toolbar">
-
 
                 <div className="search-box">
 
-                  <span>⌕</span>
+                  <Icon name="search" size={17} />
 
                   <input
                     type="text"
-                    placeholder="Search by ID, scenario, type or expected result"
+                    placeholder="Search test cases..."
+                    aria-label="Search test cases"
                     value={searchTerm}
                     onChange={(event) =>
                       setSearchTerm(event.target.value)
@@ -1395,7 +1450,6 @@ function App() {
                   />
 
                 </div>
-
 
                 <select
                   className="status-filter"
@@ -1405,66 +1459,39 @@ function App() {
                   }
                   aria-label="Filter test cases by review status"
                 >
-
-                  <option value="ALL">
-                    All statuses
-                  </option>
-
-                  <option value="PENDING">
-                    Pending
-                  </option>
-
-                  <option value="APPROVED">
-                    Approved
-                  </option>
-
-                  <option value="REJECTED">
-                    Rejected
-                  </option>
-
+                  <option value="ALL">All statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
                 </select>
 
               </div>
 
 
-              {/* ==================================
-                  LOADING STATE
-              ================================== */}
-
               {loading && (
 
-                <div className="empty-state">
-
+                <div className="empty-state" role="status">
                   <div className="large-spinner"></div>
-
                   <h3>Generating test cases</h3>
-
-                  <p>
-                    Analyzing the requirement and designing test scenarios.
-                  </p>
-
+                  <p>Analyzing the requirement and drafting test scenarios.</p>
                 </div>
 
               )}
 
 
-              {/* ==================================
-                  INITIAL EMPTY STATE
-              ================================== */}
-
-              {!loading && testCases.length === 0 && (
+              {!loading && currentBatchCases.length === 0 && (
 
                 <div className="empty-state">
 
                   <div className="empty-icon">
-                    ✧
+                    <Icon name="testCases" size={26} />
                   </div>
 
                   <h3>No test cases yet</h3>
 
                   <p>
-                    Enter a requirement or upload a document above
-                    and select Generate Test Cases to create your first suite.
+                    Add a requirement or upload a document, then select
+                    Generate Test Cases to create your first test suite.
                   </p>
 
                 </div>
@@ -1472,30 +1499,17 @@ function App() {
               )}
 
 
-              {/* ==================================
-                  NO SEARCH RESULTS
-              ================================== */}
-
               {!loading &&
-                testCases.length > 0 &&
+                currentBatchCases.length > 0 &&
                 filteredTestCases.length === 0 && (
 
                   <div className="empty-state compact-empty">
-
                     <h3>No matching test cases</h3>
-
-                    <p>
-                      Adjust the search term or the status filter.
-                    </p>
-
+                    <p>Adjust the search term or the status filter.</p>
                   </div>
 
                 )}
 
-
-              {/* ==================================
-                  TEST CASE TABLE
-              ================================== */}
 
               {!loading && filteredTestCases.length > 0 && (
 
@@ -1503,29 +1517,15 @@ function App() {
 
                   <table className="test-case-table">
 
-
-                    {/* TABLE HEADER */}
-
                     <thead>
-
                       <tr>
-
                         <th>Test case</th>
-
                         <th>Type</th>
-
                         <th>Priority</th>
-
                         <th>Review status</th>
-
                         <th>Actions</th>
-
                       </tr>
-
                     </thead>
-
-
-                    {/* TABLE BODY */}
 
                     <tbody>
 
@@ -1535,13 +1535,7 @@ function App() {
                           key={`${testCase.testCaseId || "tc"}-${index}`}
                         >
 
-
-                          {/* MAIN TABLE ROW */}
-
                           <tr className="main-table-row">
-
-
-                            {/* TEST CASE DETAILS */}
 
                             <td className="test-case-cell">
 
@@ -1555,78 +1549,51 @@ function App() {
 
                               <button
                                 type="button"
-                                className="details-toggle"
+                                className={`details-toggle ${expandedRows[index] ? "expanded" : ""}`}
                                 onClick={() => toggleDetails(index)}
+                                aria-expanded={Boolean(expandedRows[index])}
                               >
-
                                 {expandedRows[index]
-                                  ? "Hide details ↑"
-                                  : "View details ↓"}
-
+                                  ? "Hide details"
+                                  : "View details"}
+                                <Icon name="chevronDown" size={14} />
                               </button>
 
                             </td>
 
-
-                            {/* TEST TYPE */}
-
                             <td>
-
                               <span className="type-label">
                                 {testCase.testType || "-"}
                               </span>
-
                             </td>
 
-
-                            {/* PRIORITY */}
-
                             <td>
-
                               <span
                                 className={`priority-label ${String(
                                   testCase.priority || "medium"
                                 ).toLowerCase()}`}
                               >
-
                                 <span className="priority-dot"></span>
-
                                 {testCase.priority || "N/A"}
-
                               </span>
-
                             </td>
 
-
-                            {/* REVIEW STATUS */}
-
                             <td>
-
                               <span
                                 className={`status-badge ${(
                                   testCase.reviewStatus || "PENDING"
                                 ).toLowerCase()}`}
                               >
-
                                 <span className="status-dot"></span>
-
                                 {testCase.reviewStatus || "PENDING"}
-
                               </span>
-
                             </td>
-
-
-                            {/* ACTIONS */}
 
                             <td>
 
                               {testCase.reviewStatus === "PENDING" ? (
 
                                 <div className="review-actions">
-
-
-                                  {/* APPROVE */}
 
                                   <button
                                     type="button"
@@ -1635,14 +1602,10 @@ function App() {
                                       handleReview(index, "APPROVED")
                                     }
                                     title="Approve test case"
+                                    aria-label="Approve test case"
                                   >
-
-                                    ✓
-
+                                    <Icon name="check" size={17} />
                                   </button>
-
-
-                                  {/* REJECT */}
 
                                   <button
                                     type="button"
@@ -1651,10 +1614,9 @@ function App() {
                                       handleReview(index, "REJECTED")
                                     }
                                     title="Reject test case"
+                                    aria-label="Reject test case"
                                   >
-
-                                    ×
-
+                                    <Icon name="x" size={17} />
                                   </button>
 
                                 </div>
@@ -1672,10 +1634,6 @@ function App() {
                           </tr>
 
 
-                          {/* ==================================
-                              EXPANDABLE TEST CASE DETAILS
-                          ================================== */}
-
                           {expandedRows[index] && (
 
                             <tr className="details-row">
@@ -1684,36 +1642,21 @@ function App() {
 
                                 <div className="details-grid">
 
-
-                                  {/* PRECONDITION */}
-
                                   <div className="detail-box">
-
                                     <h4>Precondition</h4>
-
                                     <p>
                                       {testCase.precondition ||
                                         "No precondition specified."}
                                     </p>
-
                                   </div>
 
-
-                                  {/* EXPECTED RESULT */}
-
                                   <div className="detail-box">
-
                                     <h4>Expected result</h4>
-
                                     <p>
                                       {testCase.expectedResult ||
                                         "No expected result specified."}
                                     </p>
-
                                   </div>
-
-
-                                  {/* TEST STEPS */}
 
                                   <div className="detail-box">
 
@@ -1746,17 +1689,10 @@ function App() {
 
                                   </div>
 
-
-                                  {/* TEST DATA */}
-
                                   <div className="detail-box">
-
                                     <h4>Test data</h4>
-
                                     {renderTestData(testCase.testData)}
-
                                   </div>
-
 
                                 </div>
 
@@ -1765,7 +1701,6 @@ function App() {
                             </tr>
 
                           )}
-
 
                         </React.Fragment>
 
@@ -1780,11 +1715,7 @@ function App() {
               )}
 
 
-              {/* ==================================
-                  TABLE FOOTER
-              ================================== */}
-
-              {!loading && testCases.length > 0 && (
+              {!loading && currentBatchCases.length > 0 && (
 
                 <div className="table-footer">
 
@@ -1803,26 +1734,185 @@ function App() {
             </section>
 
 
-            {/* ==================================
-                PAGE FOOTER
-            ================================== */}
+            {/* PAGE FOOTER */}
 
             <footer className="page-footer">
-
-              <span>AI QA Assistant</span>
-
-              <span>
-                AI-assisted test design for QA teams
-              </span>
-
+              <span>QA Pilot</span>
+              <span>AI-assisted QA workspace</span>
             </footer>
-
 
           </>
 
         )}
 
       </main>
+
+      {successMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            top: "24px",
+            right: "24px",
+            zIndex: 2100,
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            maxWidth: "min(420px, calc(100vw - 32px))",
+            padding: "14px 16px",
+            border: "1px solid #86efac",
+            borderRadius: "12px",
+            background: "#f0fdf4",
+            color: "#166534",
+            boxShadow: "0 12px 32px rgba(15, 23, 42, 0.16)",
+            fontSize: "14px",
+            fontWeight: 600,
+          }}
+        >
+          <span
+            style={{
+              width: "24px",
+              height: "24px",
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: "50%",
+              background: "#dcfce7",
+            }}
+          >
+            <Icon name="check" size={16} />
+          </span>
+          <span>{successMessage}</span>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage("")}
+            aria-label="Dismiss success message"
+            style={{
+              marginLeft: "auto",
+              padding: "2px",
+              border: 0,
+              background: "transparent",
+              color: "inherit",
+              cursor: "pointer",
+              fontSize: "18px",
+              lineHeight: 1,
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {showClearConfirm && (
+        <div
+          role="presentation"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 2000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+            background: "rgba(15, 23, 42, 0.55)",
+            backdropFilter: "blur(3px)",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-results-title"
+            aria-describedby="clear-results-description"
+            style={{
+              width: "100%",
+              maxWidth: "420px",
+              padding: "24px",
+              borderRadius: "16px",
+              background: "var(--card-bg, #ffffff)",
+              color: "var(--text-primary, #172033)",
+              boxShadow: "0 24px 70px rgba(0, 0, 0, 0.25)",
+            }}
+          >
+            <div
+              style={{
+                width: "44px",
+                height: "44px",
+                marginBottom: "16px",
+                display: "grid",
+                placeItems: "center",
+                borderRadius: "12px",
+                background: "#fff1f2",
+                color: "#e11d48",
+              }}
+            >
+              <Icon name="info" size={22} />
+            </div>
+
+            <h2
+              id="clear-results-title"
+              style={{ margin: "0 0 8px", fontSize: "20px" }}
+            >
+              Clear current results?
+            </h2>
+
+            <p
+              id="clear-results-description"
+              style={{
+                margin: "0 0 24px",
+                color: "var(--text-secondary, #64748b)",
+                fontSize: "14px",
+                lineHeight: 1.6,
+              }}
+            >
+              This will clear the current results from this screen. Your saved
+              test cases will remain in the database and History.
+            </p>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "10px",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setShowClearConfirm(false)}
+                style={{
+                  minWidth: "88px",
+                  padding: "10px 18px",
+                  border: "1px solid #cbd5e1",
+                  borderRadius: "9px",
+                  background: "transparent",
+                  color: "inherit",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                No
+              </button>
+
+              <button
+                type="button"
+                onClick={confirmClearCurrentResults}
+                style={{
+                  minWidth: "88px",
+                  padding: "10px 18px",
+                  border: "1px solid #e11d48",
+                  borderRadius: "9px",
+                  background: "#e11d48",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
 
