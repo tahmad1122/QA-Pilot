@@ -2,8 +2,6 @@
 
 **An AI-assisted QA workspace for generating test cases, drafting bug reports, and reviewing Jira tickets—with human approval at every critical step.**
 
-> **Repository note:** This public repository contains the React frontend. The Spring Boot backend is maintained in a separate private GitHub repository and must be obtained separately.
-
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-6DB33F)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
