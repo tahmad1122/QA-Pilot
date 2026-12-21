@@ -1,6 +1,6 @@
 # QA Pilot
 
-**An AI-assisted QA workspace for generating test cases, drafting bug reports, and reviewing Jira tickets—with human approval kept in control.**
+**An AI-assisted QA workspace for generating test cases, drafting bug reports, and reviewing Jira tickets—with human approval at every critical step.**
 
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-6DB33F)
@@ -32,7 +32,6 @@
 ## Features
 
 - **AI test case generation:** Create structured test cases from requirement text or PDF/DOCX documents.
-- **Batch-based test case management:** Keep test cases from separate requirement runs organized in their own batches.
 - **Review workflow:** Approve or reject individual generated test cases and bug reports.
 - **Excel export:** Export only approved test cases from the selected batch.
 - **Clear View:** Clear the current Test Case Generator view without deleting test cases already saved in the database.
@@ -43,29 +42,22 @@
 - **Persistent storage:** Store generated test cases, review statuses, and bug tickets in MySQL.
 
 ### 1. Test Case Generator
-
 Generate structured test cases from a requirement entered as text or uploaded as a PDF/DOCX document.
 
 **Workflow:** Enter or upload a requirement → validate input → generate test cases with Groq → save the results in a separate batch as `PENDING` → review and approve/reject test cases → export approved test cases from that batch to Excel.
-
 Each generation is stored as a separate batch, so a new requirement run does not need to overwrite previously saved test cases. The **Clear View** action clears the current screen or active view only; it does not delete persisted records.
 
 ### 2. Bug Report Generator
-
 Turn a short bug title into a structured bug report that can be reviewed and edited before it is sent to Jira.
 
 **Workflow:** Enter a bug title → generate a structured report → save it as `PENDING` → review and edit → approve → create the Jira issue → save and display the Jira issue key.
 
-Generated details should be checked against the actual application behaviour before creating a Jira issue.
-
 ### 3. Jira Ticket Quality Reviewer
-
 Review an existing Jira ticket for clarity, completeness, and useful reproduction details.
 
 **Workflow:** Enter a Jira issue key → retrieve the issue from Jira Cloud → analyze the ticket with Groq → review the quality score, missing information, and improvement suggestions → approve the recommended changes → update Jira.
 
 ---
-
 ## How It Works
 
 The React frontend sends requests to the Spring Boot backend. The backend validates and processes the input, calls Groq for AI-assisted generation or analysis, stores application records in MySQL, and communicates with Jira Cloud when an approved Jira action is requested.
@@ -99,7 +91,7 @@ AI-generated content is treated as a draft. The QA engineer reviews the content 
 | Frontend | React 19, Vite, JavaScript, HTML, CSS, Fetch API |
 | Backend | Java 17, Spring Boot, Spring Web, Spring Data JPA, Hibernate |
 | Database | MySQL 8 |
-| AI integration | Groq API; default model: `openai/gpt-oss-20b` |
+| AI integration | Groq API (`openai/gpt-oss-20b`) |
 | Jira integration | Jira Cloud REST API v3 |
 | Document processing | Apache POI, Apache PDFBox |
 | JSON processing | Jackson |
@@ -109,79 +101,112 @@ AI-generated content is treated as a draft. The QA engineer reviews the content 
 
 ## Getting Started
 
-The frontend and backend are maintained in separate repositories. Clone the public frontend repository and access the backend from its separate private repository.
 
-### Prerequisites
+Make sure you have the following installed:
 
-- Java 17 or the version configured in the backend project
-- Maven, or the Maven Wrapper included in the backend repository
-- Node.js and npm
-- MySQL 8 or a compatible MySQL server
+- Node.js 18+
+- npm
+- Java 17+
+- MySQL 8
 - Groq API key
-- Jira Cloud account and API token for Jira-connected features
+- Jira Cloud account and API token (required for Jira features)
 
-### 1. Create the MySQL database
-
-Start MySQL and create the application database:
-
-```sql
-CREATE DATABASE ai_qa_assistant;
-```
-
-Configure the backend datasource to use `ai_qa_assistant`. The backend's JPA entity mappings and database configuration manage the application tables.
-
-### 2. Run the backend from the backend repository
-
-The backend source code is in a separate private repository. Clone or open that repository, configure its database connection and environment variables, and run the Spring Boot application from the backend project root.
-
-macOS/Linux:
-
-```bash
-./mvnw spring-boot:run
-```
-
-Windows PowerShell:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-If the Maven Wrapper is not included, use:
-
-```bash
-mvn spring-boot:run
-```
-
-The current local development setup uses `http://localhost:8080` for the backend.
-
-### 3. Run the frontend from this repository
+### 1. Clone the Frontend Repository
 
 Clone the public frontend repository:
 
 ```bash
 git clone YOUR_PUBLIC_FRONTEND_REPOSITORY_URL
+```
+
+Navigate into the project:
+
+```bash
 cd ai-qa-assistant-frontend
 ```
 
-Install dependencies and start the Vite development server:
+### 2. Install Frontend Dependencies
+
+Install the required npm packages:
 
 ```bash
 npm install
+```
+
+### 3. Create the MySQL Database
+
+Start MySQL and create the project database:
+
+```sql
+CREATE DATABASE ai_qa_assistant;
+```
+
+Configure the database connection in the backend's `application.properties` file.
+
+### 4. Start the Backend
+
+Clone the backend repository separately:
+
+```bash
+git clone YOUR_PRIVATE_BACKEND_REPOSITORY_URL
+```
+
+Navigate into the backend project directory:
+
+```bash
+cd YOUR_BACKEND_PROJECT_FOLDER
+```
+
+Configure the database connection and required API credentials as described in the [Backend Configuration](#backend-configuration) section.
+
+Start the Spring Boot application:
+
+**Linux / macOS:**
+
+```bash
+./mvnw spring-boot:run
+```
+
+**Windows:**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+The backend runs at:
+
+`http://localhost:8080`
+
+Backend health check (when the endpoint is configured):
+
+`http://localhost:8080/api/health`
+
+### 5. Start the Frontend
+
+Return to the frontend project directory and open a terminal.
+
+Start the Vite development server:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. Make sure the frontend API URL points to the running backend. In the current project structure, the API URL may be configured in the relevant React component files.
+Open the application in your browser:
+
+`http://localhost:5173`
+
+Keep the backend and frontend running in separate terminals while using the application.
 
 ---
 
 ## Backend Configuration
 
-Configure credentials in the backend runtime using environment variables or a local configuration file that is excluded from source control. Do not place API credentials in the public React frontend.
+Configure credentials in the backend runtime using environment variables or a local configuration file that is excluded from source control. 
 
 | Variable | Required for | Description |
 |---|---|---|
 | `GROQ_API_KEY` | AI features | API key used to authenticate with Groq |
-| `GROQ_MODEL` | Optional
+| `GROQ_MODEL` | No | Groq model name; defaults to `openai/gpt-oss-20b` |
 | `JIRA_BASE_URL` | Jira features | Base URL of the Jira Cloud site |
 | `JIRA_EMAIL` | Jira features | Atlassian account email used for API access |
 | `JIRA_API_TOKEN` | Jira features | Atlassian API token |
@@ -189,7 +214,8 @@ Configure credentials in the backend runtime using environment variables or a lo
 | `JIRA_ISSUE_TYPE` | Jira issue creation | Jira issue type, such as `Bug` |
 | `JIRA_SET_PRIORITY` | Optional | Controls whether the configured Jira priority is sent when creating an issue |
 
-MySQL connection settings are configured in the backend's `application.properties` or the corresponding environment-specific configuration. 
+**MySQL connection settings:** These are configured in the backend's `application.properties` file.
+
 ---
 
 ## API Reference
@@ -239,53 +265,40 @@ The following routes describe the application API used by the current project de
 
 ### Human-in-the-loop approval
 
-AI-generated content is not automatically trusted. Test cases must be approved before Excel export, bug reports must be approved before Jira issue creation, and Jira ticket recommendations must be approved before Jira updates.
-
-### Batch-based test case management
-
-Each test-case generation is assigned its own batch identifier. Test cases from different requirement runs remain distinguishable, and review status is tracked on individual test cases. Generating a new batch should not delete previously saved test cases.
+AI-generated content is treated as a draft, not automatically trusted. Test cases require human approval before Excel export, bug reports require approval before Jira issue creation, and Jira ticket recommendations require approval before updates are applied.
 
 ### Clear View does not delete saved records
 
-Clear View resets the current Test Case Generator view or active selection. It is not a database deletion action; previously saved test cases remain stored.
+Clear View resets the current Test Case Generator view or active batch selection. It does not delete records from the database. Previously saved test cases remain preserved and available.
 
 ### Validate input before making AI requests
 
-The backend validates requirement input before sending it for AI processing. This helps prevent empty or clearly invalid input from generating unnecessary AI requests.
-
-### Parse AI output into structured data
-
-AI responses are parsed into application data structures before they are stored or displayed. Generated content should still be reviewed because an LLM can return incomplete, malformed, or unsupported information.
-
-### Keep credentials on the backend
-
-Groq and Jira credentials are configured on the backend. They should never be embedded in frontend source code or committed to the public repository.
-
----
+The backend validates requirement input before sending it for AI processing. This helps prevent empty or invalid input from generating unnecessary AI requests and consuming API limits.
 
 ## AI and Data Handling
 
-QA Pilot uses the configured Groq model to generate test cases, draft bug reports, and analyze Jira ticket content. Text from submitted requirements and retrieved Jira tickets may be sent to Groq for the requested AI operation. Do not submit confidential, personal, or production-sensitive information unless you are authorized to share it with the configured AI service and your organization's policies allow it.
+- Requirement text and extracted PDF/DOCX content are sent to the Groq API for test case generation.
+- Bug report details are sent to Groq for structured report generation.
+- Jira ticket information is sent to Groq for quality analysis.
+- AI-generated content must be reviewed by a human before approval or external actions.
+- Groq and Jira credentials are configured on the backend and must never be committed to any Git repository.
+- Avoid submitting passwords, API tokens, or confidential information as input.
 
-AI-generated content can be inaccurate, incomplete, or unsupported by the supplied information. Review generated test steps, expected results, bug details, and Jira recommendations before approving them. Human approval is part of the workflow; it does not guarantee that AI-generated content is correct.
-
----
+AI-generated responses may contain inaccurate information and should always be reviewed before use.
 
 ## Roadmap
 
-- [ ] Add automated unit and integration tests for backend services and frontend workflows.
-- [ ] Add authentication and authorization with user management.
-- [ ] Generate test cases directly from Jira stories or requirements.
-- [ ] Improve error handling, validation feedback, and application observability.
-- [ ] Add configurable frontend API URLs and environment-specific CORS settings.
-- [ ] Add a Docker Compose setup for the application and MySQL.
-- [ ] Explore OCR support for scanned PDF requirements.
-- [ ] Deploy the application to a public hosting environment.
+- [ ] Automated unit and integration tests.
+- [ ] Authentication and authorization.
+- [ ] Generate test cases directly from Jira stories.
+- [ ] Improve AI response validation and error handling.
+- [ ] Docker-based application setup.
+- [ ] Public deployment.
 
 ---
 
 ## Author
 
-**Tauseef Ahmad** · QA Automation Engineer / SDET · Java | Selenium | REST Assured | API Testing
+**Tauseef Ahmad** · QA Automation Engineer / SDET · Java | Selenium | REST Assured | API Testing | AI-Assisted QA
 
 *QA Pilot is a personal learning and portfolio project; features and integrations may evolve.*
